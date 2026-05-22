@@ -13,14 +13,6 @@ class TranslationCardRead(BaseModel):
     translation: str
 
 
-class IrregularVerbCardCreate(BaseModel):
-    base_form: str
-    past_simple: str
-    past_participle: str
-    translation: str
-    pack_id: int
-
-
 class IrregularVerbCardRead(BaseModel):
     id: int
     base_form: str

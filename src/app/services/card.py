@@ -5,25 +5,6 @@ from app.services.base import BaseService
 
 
 class CardService(BaseService):
-    async def create_irregular_verb_card(
-        self,
-        base_form: str,
-        past_simple: str,
-        past_participle: str,
-        translation: str,
-        pack_id: int,
-    ) -> IrregularVerbCard:
-        card = IrregularVerbCard(
-            base_form=base_form,
-            past_simple=past_simple,
-            past_participle=past_participle,
-            translation=translation,
-            pack_id=pack_id,
-        )
-        self.session.add(card)
-        await self.session.commit()
-        return card
-
     async def get_irregular_verb_cards_by_pack_id(
         self, pack_id: int
     ) -> list[IrregularVerbCard]:
