@@ -17,4 +17,4 @@ USER appuser
 ENV PYTHONPATH=/app/src \
     PATH="/app/.venv/bin:$PATH"
 
-CMD ["python", "src/app/main.py"]
+CMD ["sh", "-c", "alembic upgrade head && python src/app/main.py"]
