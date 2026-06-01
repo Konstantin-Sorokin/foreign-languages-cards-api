@@ -22,9 +22,7 @@ async def create_progress(
 
     try:
         async with session.begin():
-            card = await card_service.get_or_create_card(
-                request.original, request.translation
-            )
+            card = await card_service.get_or_create_card(request)
             await progress_service.create_progress(user_id, card.id)
         return card.id
 

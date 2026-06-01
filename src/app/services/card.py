@@ -1,6 +1,7 @@
 from sqlalchemy import select
 
 from app.models import IrregularVerbCard, TranslationCard
+from app.schemas.card import TranslationCardCreate
 from app.services.base import BaseService
 
 
@@ -13,17 +14,22 @@ class CardService(BaseService):
         return list(cards)
 
     async def get_or_create_card(
-        self, original: str, translation: str
+        self, request: TranslationCardCreate
     ) -> TranslationCard:
-        stmt = select(TranslationCard).where(
-            TranslationCard.original == original,
-            TranslationCard.translation == translation,
-        )
+
+        filters = {
+            "original": request.original,
+            "translation": request.translation,
+            "example": request.example,
+            "example_translation": request.example_translation,
+        }
+
+        stmt = select(TranslationCard).filter_by(**filters)
         card = await self.session.scalar(stmt)
         if card:
             return card
 
-        card = TranslationCard(original=original, translation=translation)
+        card = TranslationCard(**request.model_dump())
         self.session.add(card)
         await self.session.flush()
         return card
