@@ -10,11 +10,19 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 class RunConfig(BaseModel):
+    """Конфигурация для запуска сервера приложения.
+
+    Определяет параметры хоста и порта для запуска FastAPI приложения.
+    """
     host: str = "0.0.0.0"
     port: int = 8000
 
 
 class ApiConfig(BaseModel):
+    """Конфигурация API маршрутов.
+
+    Определяет префиксы для различных секций API.
+    """
     prefix: str = "/api"
     users_prefix: str = "/users"
     packs_prefix: str = "/packs"
@@ -22,6 +30,7 @@ class ApiConfig(BaseModel):
 
 
 class DatabaseConfig(BaseModel):
+    """Конфигурация подключения к базе данных."""
     url: PostgresDsn
     echo: bool = False
     echo_pool: bool = False
@@ -38,6 +47,11 @@ class DatabaseConfig(BaseModel):
 
 
 class Settings(BaseSettings):
+    """Основные настройки приложения.
+
+    Загружает конфигурацию из переменных окружения и файлов .env.
+    Использует pydantic-settings для валидации и парсинга настроек.
+    """
     model_config = SettingsConfigDict(
         env_file=(
             PROJECT_ROOT / ".env.template",

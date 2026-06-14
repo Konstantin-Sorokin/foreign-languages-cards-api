@@ -1,11 +1,14 @@
 def camel_case_to_snake_case(input_str: str) -> str:
-    """
-    >>> camel_case_to_snake_case("SomeSDK")
-    'some_sdk'
-    >>> camel_case_to_snake_case("RServoDrive")
-    'r_servo_drive'
-    >>> camel_case_to_snake_case("SDKDemo")
-    'sdk_demo'
+    """Преобразовать строку из CamelCase в snake_case.
+
+    Корректно обрабатывает аббревиатуры и последовательности заглавных букв,
+    разделяя их как отдельные слова.
+
+    Args:
+        input_str: Строка в формате CamelCase.
+
+    Returns:
+        str: Строка в формате snake_case.
     """
     chars = []
     for c_idx, char in enumerate(input_str):
