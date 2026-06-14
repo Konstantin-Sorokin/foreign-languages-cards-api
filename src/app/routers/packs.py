@@ -26,6 +26,21 @@ async def create_pack(
     request: PackCreate,
     pack_service: Annotated[PackService, Depends(get_pack_service)],
 ):
+    """Создать новую упаковку карточек.
+
+    Args:
+        request: Объект PackCreate, содержащий данные для создания упаковки:
+            - name: Название упаковки
+            - description: Описание упаковки (опционально)
+            - card_type: Тип карточек в упаковке
+
+    Returns:
+        PackRead: Созданная упаковка с присвоенным ID и всеми полями.
+
+    Raises:
+        HTTPException: Может быть выброшено при ошибках валидации или проблемах
+        с сервисом.
+    """
     return await pack_service.create_pack(
         name=request.name,
         description=request.description,
@@ -41,6 +56,16 @@ async def create_pack(
 async def get_all_packs(
     pack_service: Annotated[PackService, Depends(get_pack_service)],
 ):
+    """Получить список всех упаковок карточек.
+
+    Возвращает все упаковки, существующие в системе, независимо от их типа.
+
+    Returns:
+        list[PackRead]: Список всех упаковок с их полями (ID, название, описание, тип).
+
+    Raises:
+        HTTPException: Может быть выброшено при проблемах с сервисом.
+    """
     return await pack_service.get_all_packs()
 
 
@@ -55,4 +80,21 @@ async def get_cards_by_pack(
     pack_id: Annotated[int, Path()],
     cards: Annotated[list[IrregularVerbCard], Depends(get_cards)],
 ):
+    """Получить все карточки из указанной упаковки.
+
+    Возвращает карточки определенной упаковки. В текущей реализации поддерживаются
+    только карточки с неправильными глаголами (IrregularVerbCard). В будущем планируется
+    поддержка других типов карточек.
+
+    Args:
+        pack_id: Уникальный идентификатор упаковки (целое число).
+
+    Returns:
+        list[IrregularVerbCardRead]: Список карточек из указанной упаковки.
+            Каждая карточка содержит все необходимые поля для отображения.
+
+    Raises:
+        HTTPException: 404 - если упаковка с указанным ID не существует.
+            Может быть выброшено при проблемах с сервисом или зависимостями.
+    """
     return cards
