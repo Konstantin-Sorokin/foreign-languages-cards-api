@@ -13,8 +13,17 @@ from app.utils import db_helper
 def get_card_service(
     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
 ) -> CardService:
-    """
-    Возвращает экземпляр CardService с переданной сессией.
+    """Зависимость для получения сервиса работы с карточками.
+
+    Создает и возвращает экземпляр CardService с использованием сессии базы данных,
+    полученной через зависимость FastAPI. Используется для внедрения зависимости
+    в endpoint'ы и контроллеры.
+
+    Args:
+        session: Асинхронная сессия базы данных (внедряется через Depends).
+
+    Returns:
+        CardService: Экземпляр сервиса для работы с карточками.
     """
     return CardService(session=session)
 
@@ -22,8 +31,17 @@ def get_card_service(
 def get_progress_service(
     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
 ) -> ProgressService:
-    """
-    Возвращает экземпляр ProgressService с переданной сессией.
+    """Зависимость для получения сервиса работы с прогрессом.
+
+    Создает и возвращает экземпляр ProgressService с использованием сессии базы данных,
+    полученной через зависимость FastAPI. Используется для внедрения зависимости
+    в endpoint'ы и контроллеры.
+
+    Args:
+        session: Асинхронная сессия базы данных (внедряется через Depends).
+
+    Returns:
+        ProgressService: Экземпляр сервиса для работы с прогрессом изучения.
     """
     return ProgressService(session=session)
 
@@ -31,8 +49,17 @@ def get_progress_service(
 def get_pack_service(
     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
 ) -> PackService:
-    """
-    Возвращает экземпляр PackService с переданной сессией.
+    """Зависимость для получения сервиса работы с упаковками.
+
+    Создает и возвращает экземпляр PackService с использованием сессии базы данных,
+    полученной через зависимость FastAPI. Используется для внедрения зависимости
+    в endpoint'ы и контроллеры.
+
+    Args:
+        session: Асинхронная сессия базы данных (внедряется через Depends).
+
+    Returns:
+        PackService: Экземпляр сервиса для работы с упаковками карточек.
     """
     return PackService(session=session)
 
@@ -40,7 +67,16 @@ def get_pack_service(
 def get_user_service(
     session: Annotated[AsyncSession, Depends(db_helper.session_getter)],
 ) -> UserService:
-    """
-    Возвращает экземпляр UserService с переданной сессией.
+    """Зависимость для получения сервиса работы с пользователями.
+
+    Создает и возвращает экземпляр UserService с использованием сессии базы данных,
+    полученной через зависимость FastAPI. Используется для внедрения зависимости
+    в endpoint'ы и контроллеры.
+
+    Args:
+        session: Асинхронная сессия базы данных (внедряется через Depends).
+
+    Returns:
+        UserService: Экземпляр сервиса для работы с пользователями.
     """
     return UserService(session=session)
