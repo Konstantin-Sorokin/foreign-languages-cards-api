@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Path
 
-from app.models import IrregularVerbCard, Pack
+from app.models import IrregularVerbCard
 from app.services import (
     CardService,
     PackService,
@@ -17,7 +17,21 @@ async def get_cards(
     card_service: Annotated[CardService, Depends(get_card_service)],
     pack_service: Annotated[PackService, Depends(get_pack_service)],
 ) -> list[IrregularVerbCard]:
+    """Получить список карточек для указанной упаковки.
 
+    Контроллер проверяет существование упаковки и её тип, затем возвращает
+    соответствующие карточки. В текущей реализации поддерживаются только
+    карточки с неправильными глаголами (IrregularVerbCard).
+
+    Args:
+        pack_id: Уникальный идентификатор упаковки (целое число).
+        card_service: Сервис для работы с карточками (внедряется через зависимость).
+        pack_service: Сервис для работы с упаковками (внедряется через зависимость).
+
+    Returns:
+        list[IrregularVerbCard]: Список карточек неправильных глаголов
+        из указанной упаковки.
+    """
     pack = await pack_service.get_pack_by_id(pack_id=pack_id)
 
     if pack is None:
