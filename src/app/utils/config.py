@@ -14,6 +14,7 @@ class RunConfig(BaseModel):
 
     Определяет параметры хоста и порта для запуска FastAPI приложения.
     """
+
     host: str = "0.0.0.0"
     port: int = 8000
 
@@ -23,6 +24,7 @@ class ApiConfig(BaseModel):
 
     Определяет префиксы для различных секций API.
     """
+
     prefix: str = "/api"
     users_prefix: str = "/users"
     packs_prefix: str = "/packs"
@@ -31,6 +33,7 @@ class ApiConfig(BaseModel):
 
 class DatabaseConfig(BaseModel):
     """Конфигурация подключения к базе данных."""
+
     url: PostgresDsn
     echo: bool = False
     echo_pool: bool = False
@@ -38,7 +41,7 @@ class DatabaseConfig(BaseModel):
     max_overflow: int = 10
 
     naming_convention: dict[str, str] = {
-        "ix": "ix_%(column_0_label)s",
+        "ix": "ix_%(table_name)s_%(column_0_N_name)s",
         "uq": "uq_%(table_name)s_%(column_0_N_name)s",
         "ck": "ck_%(table_name)s_%(constraint_name)s",
         "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
@@ -52,6 +55,7 @@ class Settings(BaseSettings):
     Загружает конфигурацию из переменных окружения и файлов .env.
     Использует pydantic-settings для валидации и парсинга настроек.
     """
+
     model_config = SettingsConfigDict(
         env_file=(
             PROJECT_ROOT / ".env.template",
