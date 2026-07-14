@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, Integer
+from sqlalchemy import DateTime, ForeignKey, Index, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
@@ -35,6 +35,7 @@ class Progress(Base):
             next_repeat=datetime.now(timezone.utc) + timedelta(days=7)
         )
     """
+
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
     card_id: Mapped[int] = mapped_column(
         ForeignKey("translation_cards.id"), primary_key=True
@@ -43,3 +44,8 @@ class Progress(Base):
     next_repeat: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     card: Mapped["TranslationCard"] = relationship("TranslationCard")
+
+    __table_args__ = (
+        Index(None, "user_id", "next_repeat"),
+        Index(None, "next_repeat"),
+    )
