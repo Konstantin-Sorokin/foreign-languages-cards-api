@@ -28,13 +28,12 @@ class TranslationCard(IdPkMixin, Base):
             example_translation="Привет, как дела?"
         )
     """
+
     original: Mapped[str] = mapped_column(String(255))
     translation: Mapped[str] = mapped_column(String(255))
 
-    example: Mapped[str | None] = mapped_column(
-        String(255), default="", server_default=""
-    )
-    example_translation: Mapped[str | None] = mapped_column(
+    example: Mapped[str] = mapped_column(String(255), default="", server_default="")
+    example_translation: Mapped[str] = mapped_column(
         String(255), default="", server_default=""
     )
 
@@ -80,6 +79,7 @@ class IrregularVerbCard(IdPkMixin, Base):
             v_3_example_translation="Я ходил в школу"
         )
     """
+
     v_1: Mapped[str] = mapped_column(String(30))
     v_2: Mapped[str] = mapped_column(String(30))
     v_3: Mapped[str] = mapped_column(String(30))
