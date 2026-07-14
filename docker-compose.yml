@@ -5,6 +5,8 @@ services:
       dockerfile: Dockerfile
     container_name: flc_api
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:8010:8000"
     env_file:
       - .env
     networks:
@@ -20,7 +22,7 @@ services:
       retries: 3
 
   pg:
-    image: postgres:16.4
+    image: postgres:17.10-alpine3.23
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
