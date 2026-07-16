@@ -14,13 +14,12 @@ class TranslationCardCreate(BaseModel):
         example_translation: Перевод примера (по умолчанию пустая строка).
         pack_id: ID пака, к которому будет принадлежать карточка (опционально).
     """
+
     original: str
     translation: str
 
     example: str = ""
     example_translation: str = ""
-
-    pack_id: int | None = None
 
 
 class TranslationCardRead(BaseModel):
@@ -36,6 +35,7 @@ class TranslationCardRead(BaseModel):
         example: Пример использования.
         example_translation: Перевод примера.
     """
+
     id: int
     original: str
     translation: str
@@ -63,6 +63,7 @@ class IrregularVerbCardRead(BaseModel):
         v_2_example_translation: Перевод примера для второй формы.
         v_3_example_translation: Перевод примера для третьей формы.
     """
+
     id: int
 
     v_1: str

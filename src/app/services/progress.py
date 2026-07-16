@@ -14,6 +14,7 @@ class ProgressService(BaseService):
     Управляет отслеживанием прогресса пользователя при изучении карточек,
     используя метод интервального повторения.
     """
+
     async def create_progress(self, user_id: int, card_id: int) -> None:
         """Создать запись о прогрессе для пользователя и карточки.
 
@@ -49,8 +50,10 @@ class ProgressService(BaseService):
         stmt = (
             select(TranslationCard)
             .join(Progress, Progress.card_id == TranslationCard.id)
-            .where(Progress.user_id == user_id)
-            .where(Progress.next_repeat <= func.now())
+            .where(
+                Progress.user_id == user_id,
+                Progress.next_repeat <= func.now(),
+            )
             .order_by(Progress.next_repeat)
         )
 
