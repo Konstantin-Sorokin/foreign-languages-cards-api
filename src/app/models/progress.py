@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base
 
 if TYPE_CHECKING:
-    from app.models.card import TranslationCard
+    from app.models.translation_card import TranslationCard
 
 
 class Progress(Base):
