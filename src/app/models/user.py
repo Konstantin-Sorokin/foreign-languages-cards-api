@@ -20,6 +20,7 @@ class User(Base, IdPkMixin):
     Example:
         user = User(telegram_id=123456789)
     """
+
     telegram_id: Mapped[int | None] = mapped_column(
         BigInteger, unique=True, nullable=False
     )  # nullable=False, пока нет email и password
