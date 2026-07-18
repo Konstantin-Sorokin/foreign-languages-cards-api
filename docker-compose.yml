@@ -5,13 +5,13 @@ services:
       dockerfile: Dockerfile
     container_name: flc_api
     restart: unless-stopped
-    command: uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+    command: [ "sh", "./scripts/start-api.sh" ]
     ports:
       - "127.0.0.1:8010:8000"
     env_file:
       - .env
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pg:5432/${POSTGRES_DB}
+      DB__URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pg:5432/${POSTGRES_DB}
     networks:
       - flc_backend
     healthcheck:
@@ -26,9 +26,11 @@ services:
       dockerfile: Dockerfile
     container_name: flc_api_worker
     restart: unless-stopped
-    command: uv run celery -A app.celery_app worker -l info
+    command: [ "sh", "./scripts/start-worker.sh" ]
     env_file:
       - .env
+    environment:
+      DB__URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pg:5432/${POSTGRES_DB}
     networks:
       - flc_backend
 
@@ -38,7 +40,7 @@ services:
       dockerfile: Dockerfile
     container_name: flc_api_beat
     restart: unless-stopped
-    command: uv run celery -A app.celery_app beat -l info
+    command: [ "sh", "./scripts/start-beat.sh" ]
     env_file:
       - .env
     networks:
