@@ -1,4 +1,4 @@
-from app.core import UnitOfWork
+from app.core.unit_of_work import UnitOfWork
 
 
 class BaseService:

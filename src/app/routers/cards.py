@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status
 
-from app.core import settings
+from app.core.db_helper import settings
 from app.dependencies import TranslationCardServiceDep
 from app.schemas.translation_card import TranslationCardCreate
 
@@ -12,7 +12,7 @@ router = APIRouter(
 
 @router.post(
     "/",
-    status_code=status.HTTP_204_NO_CONTENT,
+    status_code=status.HTTP_201_CREATED,
 )
 async def create_translation_card(
     user_id: int,

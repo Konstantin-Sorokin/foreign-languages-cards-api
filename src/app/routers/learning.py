@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status
 
-from app.core import settings
+from app.core.config import settings
 from app.dependencies import IrregularVerbServiceDep, LearningServiceDep
 from app.models import IrregularVerbGroup
 from app.schemas.irregular_verb import IrregularVerbRead

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status
 
-from app.core import settings
+from app.core.config import settings
 from app.dependencies import UserServiceDep
 from app.schemas.user import UserCreate, UserRead
 
@@ -13,7 +13,7 @@ router = APIRouter(
 @router.post(
     "/",
     response_model=UserRead,
-    status_code=status.HTTP_200_OK,
+    status_code=status.HTTP_201_CREATED,
 )
 async def get_or_create_user(
     data: UserCreate,

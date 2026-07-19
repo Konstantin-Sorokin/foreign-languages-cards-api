@@ -1,6 +1,6 @@
 import logging
 
-from app.core import settings
+from app.core.config import settings
 
 
 def configure_logging() -> None:

@@ -3,7 +3,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.core import db_helper, settings
+from app.core.config import settings
+from app.core.db_helper import db_helper
 from app.routers import router
 
 logger = logging.getLogger(__name__)
@@ -24,7 +25,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    app.include_router(router, prefix=settings.api.prefix)
+    app.include_router(router)
 
     @app.get("/health", include_in_schema=False)
     async def health():

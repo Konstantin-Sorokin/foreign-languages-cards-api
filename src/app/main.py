@@ -1,6 +1,7 @@
 import uvicorn
 
-from app.core import configure_logging, settings
+from app.core.config import settings
+from app.core.logging import configure_logging
 from app.create_app import create_app
 
 configure_logging()

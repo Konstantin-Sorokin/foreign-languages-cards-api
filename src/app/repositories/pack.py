@@ -51,7 +51,7 @@ class PackRepository:
         result = await self.session.scalars(stmt)
         return set(result)
 
-    async def get_cards_by_pack(self, pack_id: int) -> list[TranslationCard]:
+    async def get_cards(self, pack_id: int) -> list[TranslationCard]:
         stmt = select(TranslationCard).where(TranslationCard.pack_id == pack_id)
 
         result = await self.session.scalars(stmt)

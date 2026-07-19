@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status
 
-from app.core import settings
+from app.core.config import settings
 from app.dependencies import PackServiceDep
 from app.schemas.pack import AddPackRequest, PackChildrenResponse, PackStatusRead
 from app.schemas.translation_card import TranslationCardRead
