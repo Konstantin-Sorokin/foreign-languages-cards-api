@@ -1,7 +1,7 @@
 import random
 from collections import defaultdict
 
-from app.core import settings
+from app.core.config import settings
 from app.models import IrregularVerb, IrregularVerbGroup
 from app.schemas.irregular_verb import IrregularVerbRead
 from app.services.base import BaseService
@@ -25,10 +25,10 @@ class IrregularVerbService(BaseService):
 
         random.shuffle(result)
 
-        return [IrregularVerbRead.model_validate(v) for v in result]
+        return [IrregularVerbRead.from_model(v) for v in result]
 
     async def get_by_group(self, group: IrregularVerbGroup) -> list[IrregularVerbRead]:
         verbs = await self.uow.irregular_verbs.get_by_group(group)
         random.shuffle(verbs)
 
-        return [IrregularVerbRead.model_validate(v) for v in verbs]
+        return [IrregularVerbRead.from_model(v) for v in verbs]

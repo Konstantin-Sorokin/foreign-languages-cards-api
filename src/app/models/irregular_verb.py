@@ -15,7 +15,10 @@ class IrregularVerbGroup(StrEnum):
 
 
 class IrregularVerb(IdPkMixin, Base):
-    infinitive: Mapped[str] = mapped_column(String(30))
+    infinitive: Mapped[str] = mapped_column(
+        String(30),
+        unique=True,
+    )
     past_simple: Mapped[str] = mapped_column(String(30))
     past_participle: Mapped[str] = mapped_column(String(30))
 

@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 
+from app.models import IrregularVerb
 from app.schemas.mixins import ConfigDictMixin
 
 
@@ -17,3 +18,25 @@ class IrregularVerbRead(ConfigDictMixin):
     past_participle: Verb
 
     translation: str
+
+    @classmethod
+    def from_model(cls, model: IrregularVerb) -> "IrregularVerbRead":
+        return cls(
+            id=model.id,
+            translation=model.translation,
+            infinitive=Verb(
+                verb=model.infinitive,
+                example=model.infinitive_example,
+                example_translation=model.infinitive_example_translation,
+            ),
+            past_simple=Verb(
+                verb=model.past_simple,
+                example=model.past_simple_example,
+                example_translation=model.past_simple_example_translation,
+            ),
+            past_participle=Verb(
+                verb=model.past_participle,
+                example=model.past_participle_example,
+                example_translation=model.past_participle_example_translation,
+            ),
+        )
