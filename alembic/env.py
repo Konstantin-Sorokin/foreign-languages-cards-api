@@ -11,8 +11,8 @@ from alembic import context
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
+from app.core.config import settings
 from app.models import Base
-from app.utils import settings
 
 config = context.config
 
