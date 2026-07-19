@@ -12,3 +12,4 @@ class Pack(IdPkMixin, Base):
     parent_id: Mapped[int | None] = mapped_column(
         ForeignKey("packs.id"), nullable=True, index=True
     )
+    year: Mapped[int | None] = mapped_column(nullable=True)

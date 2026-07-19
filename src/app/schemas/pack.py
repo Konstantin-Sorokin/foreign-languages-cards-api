@@ -9,6 +9,7 @@ class PackRead(ConfigDictMixin):
     description: str
     parent_id: int
     order: int
+    year: int | None
 
 
 class PackChildrenResponse(BaseModel):
