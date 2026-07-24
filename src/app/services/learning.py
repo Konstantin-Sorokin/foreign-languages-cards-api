@@ -16,16 +16,18 @@ class LearningService(BaseService):
         return [TranslationCardRead.model_validate(card) for card in cards]
 
     async def update_progress(self, card_id: int, data: ProgressUpdateRequest) -> None:
-        progress = await self.uow.progress.get(
-            card_id=card_id,
-            user_id=data.user_id,
-        )
+        """Update the spaced repetition interval based on recall success."""
+        async with self.uow:
+            progress = await self.uow.progress.get(
+                card_id=card_id,
+                user_id=data.user_id,
+            )
 
-        if data.success:
-            progress.interval_level = increase_level(progress.interval_level)
-        else:
-            progress.interval_level = decrease_level(progress.interval_level)
+            if data.success:
+                progress.interval_level = increase_level(progress.interval_level)
+            else:
+                progress.interval_level = decrease_level(progress.interval_level)
 
-        interval = get_interval(progress.interval_level)
+            interval = get_interval(progress.interval_level)
 
-        progress.next_repeat = datetime.now(UTC) + timedelta(days=interval)
+            progress.next_repeat = datetime.now(UTC) + timedelta(days=interval)
