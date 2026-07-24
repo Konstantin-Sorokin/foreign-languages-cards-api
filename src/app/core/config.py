@@ -33,10 +33,6 @@ class LoggingConfig(BaseModel):
 
 
 class RunConfig(BaseModel):
-    """Конфигурация для запуска сервера приложения.
-
-    Определяет параметры хоста и порта для запуска FastAPI приложения.
-    """
 
     host: str = "0.0.0.0"
     port: int = 8000
@@ -44,10 +40,6 @@ class RunConfig(BaseModel):
 
 
 class ApiConfig(BaseModel):
-    """Конфигурация API маршрутов.
-
-    Определяет префиксы для различных секций API.
-    """
 
     prefix: str = "/api"
 
@@ -58,7 +50,6 @@ class ApiConfig(BaseModel):
 
 
 class DatabaseConfig(BaseModel):
-    """Конфигурация подключения к базе данных."""
 
     url: PostgresDsn
     echo: bool = False
@@ -68,7 +59,6 @@ class DatabaseConfig(BaseModel):
 
 
 class IrregularVerbConfig(BaseModel):
-    """Конфигурация для неправильных глаголов."""
 
     limit_by_group: int = 15
 
@@ -78,11 +68,6 @@ class RabbitConfig(BaseModel):
 
 
 class Settings(BaseSettings):
-    """Основные настройки приложения.
-
-    Загружает конфигурацию из переменных окружения и файлов .env.
-    Использует pydantic-settings для валидации и парсинга настроек.
-    """
 
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
