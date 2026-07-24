@@ -32,8 +32,8 @@ async def get_pack_service(
 
 async def get_translation_card_service(
     uow: UOW_Dep,
-) -> UserService:
-    return UserService(uow=uow)
+) -> TranslationCardService:
+    return TranslationCardService(uow=uow)
 
 
 async def get_user_service(
