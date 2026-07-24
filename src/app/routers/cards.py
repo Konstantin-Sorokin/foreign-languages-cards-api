@@ -20,4 +20,4 @@ async def create_translation_card(
     card_service: TranslationCardServiceDep,
 ) -> None:
 
-    return await card_service.add_card(user_id=user_id, data=data)
+    await card_service.add_card(user_id=user_id, data=data)

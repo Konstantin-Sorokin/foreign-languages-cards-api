@@ -2,7 +2,7 @@ from fastapi import APIRouter, status
 
 from app.core.config import settings
 from app.dependencies import PackServiceDep
-from app.schemas.pack import AddPackRequest, PackChildrenResponse, PackStatusRead
+from app.schemas.pack import PackListResponse
 from app.schemas.translation_card import TranslationCardRead
 
 router = APIRouter(
@@ -13,19 +13,25 @@ router = APIRouter(
 
 @router.get(
     "/",
-    response_model=PackChildrenResponse,
+    response_model=PackListResponse,
     status_code=status.HTTP_200_OK,
 )
-async def get_root_packs(
-    user_id: int,
-    pack_service: PackServiceDep,
-):
-    return await pack_service.open_pack(user_id=user_id)
+async def get_all(pack_service: PackServiceDep) -> PackListResponse:
+    return await pack_service.get_all()
+
+
+@router.get(
+    "/root",
+    response_model=PackListResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def get_root_packs(pack_service: PackServiceDep):
+    return await pack_service.open_pack()
 
 
 @router.get(
     "/{pack_id}",
-    response_model=PackChildrenResponse | list[PackStatusRead],
+    response_model=PackListResponse,
     status_code=status.HTTP_200_OK,
 )
 async def open_pack(
@@ -57,10 +63,10 @@ async def get_cards_by_pack(
 )
 async def add_pack(
     pack_id: int,
-    data: AddPackRequest,
+    user_id: int,
     pack_service: PackServiceDep,
 ) -> None:
     await pack_service.add_pack(
         pack_id=pack_id,
-        data=data,
+        user_id=user_id,
     )
