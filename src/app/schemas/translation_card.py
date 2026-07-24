@@ -7,8 +7,8 @@ class TranslationCardCreate(BaseModel):
     original: str
     translation: str
 
-    example: str = ""
-    example_translation: str = ""
+    example: str | None = None
+    example_translation: str | None = None
 
 
 class TranslationCardRead(ConfigDictMixin):
@@ -16,5 +16,5 @@ class TranslationCardRead(ConfigDictMixin):
     original: str
     translation: str
 
-    example: str = ""
-    example_translation: str = ""
+    example: str | None = None
+    example_translation: str | None = None

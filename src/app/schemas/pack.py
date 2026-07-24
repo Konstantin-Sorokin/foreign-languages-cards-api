@@ -1,24 +1,19 @@
 from pydantic import BaseModel
 
+from app.models.pack import ContentType, PackKind
 from app.schemas.mixins import ConfigDictMixin
 
 
 class PackRead(ConfigDictMixin):
     id: int
     name: str
-    description: str
-    parent_id: int
-    order: int
+    parent_id: int | None
+    order: int | None
     year: int | None
+    kind: PackKind
+    added: bool | None = None
+    content_type: ContentType | None
 
 
-class PackChildrenResponse(BaseModel):
-    children: list[PackRead]
-
-
-class PackStatusRead(PackRead):
-    added: bool
-
-
-class AddPackRequest(BaseModel):
-    user_id: int
+class PackListResponse(BaseModel):
+    packs: list[PackRead]
