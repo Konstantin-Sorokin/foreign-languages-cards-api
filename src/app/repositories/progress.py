@@ -1,8 +1,8 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import distinct, func, select
 
-from app.models import Progress, TranslationCard
+from app.models import Progress, TranslationCard, User
 from app.repositories.base import BaseRepository
 
 
@@ -20,6 +20,7 @@ class ProgressRepository(BaseRepository[Progress]):
         return await self.session.scalar(stmt)
 
     async def get_due_cards(self, user_id: int) -> list[TranslationCard]:
+        """Get cards scheduled for repetition that are due now."""
         stmt = (
             select(TranslationCard)
             .join(Progress, Progress.card_id == TranslationCard.id)
@@ -33,11 +34,29 @@ class ProgressRepository(BaseRepository[Progress]):
         result = await self.session.scalars(stmt)
         return list(result)
 
+    async def get_users_with_due_cards(self) -> list[int]:
+        """Get telegram IDs of users who have due cards for notification."""
+        stmt = (
+            select(distinct(User.telegram_id))
+            .join(
+                Progress,
+                Progress.user_id == User.id,
+            )
+            .where(
+                Progress.next_repeat <= func.now(),
+                User.telegram_id.is_not(None),
+            )
+        )
+
+        result = await self.session.scalars(stmt)
+        return [telegram_id for telegram_id in result if telegram_id is not None]
+
     async def create_for_cards(
         self,
         user_id: int,
         card_ids: list[int],
     ) -> None:
+        """Create progress records for cards added to a user's collection."""
         progresses = [
             Progress(
                 user_id=user_id,
