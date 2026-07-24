@@ -11,6 +11,7 @@ DATA_FILE = Path("scripts/data/irregular_verbs.json")
 
 
 async def seed_irregular_verbs() -> None:
+    """Seed irregular verbs from a JSON file, skipping existing entries."""
     data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
 
     verbs = [

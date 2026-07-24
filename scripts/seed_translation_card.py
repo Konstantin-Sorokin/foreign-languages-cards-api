@@ -9,6 +9,7 @@ from app.models import TranslationCard
 
 
 async def seed(session: AsyncSession):
+    """Seed translation cards from a JSON file."""
     pack_id = 15
     file = "scripts/data/part2.json"
 
