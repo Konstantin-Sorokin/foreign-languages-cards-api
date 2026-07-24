@@ -8,13 +8,11 @@ from app.models.mixins import IdPkMixin
 class TranslationCard(IdPkMixin, Base):
     original: Mapped[str] = mapped_column(String(255))
     translation: Mapped[str] = mapped_column(String(255))
+    example: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    example_translation: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
-    example: Mapped[str] = mapped_column(String(255), default="", server_default="")
-    example_translation: Mapped[str] = mapped_column(
-        String(255), default="", server_default=""
-    )
-
-    pack_id: Mapped[int] = mapped_column(
+    pack_id: Mapped[int | None] = mapped_column(
         ForeignKey("packs.id"),
         index=True,
+        nullable=True,
     )
