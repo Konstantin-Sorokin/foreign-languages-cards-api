@@ -21,6 +21,7 @@ class IrregularVerbRead(ConfigDictMixin):
 
     @classmethod
     def from_model(cls, model: IrregularVerb) -> "IrregularVerbRead":
+        """Convert ORM model to API response with per-form verb groups."""
         return cls(
             id=model.id,
             translation=model.translation,

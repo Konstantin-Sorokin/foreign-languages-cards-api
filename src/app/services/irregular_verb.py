@@ -11,6 +11,7 @@ class IrregularVerbService(BaseService):
     async def get_random(
         self, limit_by_group: int = settings.iv.limit_by_group
     ) -> list[IrregularVerbRead]:
+        """Select a shuffled subset of irregular verbs, balanced across groups."""
         verbs = await self.uow.irregular_verbs.get_all()
         random.shuffle(verbs)
 
@@ -28,6 +29,7 @@ class IrregularVerbService(BaseService):
         return [IrregularVerbRead.from_model(v) for v in result]
 
     async def get_by_group(self, group: IrregularVerbGroup) -> list[IrregularVerbRead]:
+        """Get and shuffle verbs from a specific irregular verb group."""
         verbs = await self.uow.irregular_verbs.get_by_group(group)
         random.shuffle(verbs)
 

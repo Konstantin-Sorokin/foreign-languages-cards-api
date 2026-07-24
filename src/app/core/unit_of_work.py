@@ -29,6 +29,7 @@ class UnitOfWork:
         return self
 
     async def __aexit__(self, exc_type, exc, tb) -> None:
+        """Commit or rollback the transaction and close the session."""
         try:
             if exc_type is None:
                 await self.commit()

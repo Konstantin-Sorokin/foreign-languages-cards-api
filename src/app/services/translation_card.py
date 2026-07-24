@@ -7,6 +7,7 @@ from app.services.base import BaseService
 
 class TranslationCardService(BaseService):
     async def add_card(self, user_id: int, data: TranslationCardCreate) -> None:
+        """Create a new translation card and initialize progress for the user."""
         async with self.uow:
             card = TranslationCard(**data.model_dump())
             card = await self.uow.translation_cards.create(card)
