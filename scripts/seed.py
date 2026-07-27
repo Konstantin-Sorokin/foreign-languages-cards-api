@@ -1,87 +1,54 @@
 import asyncio
 import json
-import sys
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 
-from app.models import IrregularVerbCard, Pack
-from app.utils.db_helper import db_helper
+from app.core.db_helper import db_helper
+from app.models import IrregularVerb
 
-DATA_DIR = Path(__file__).resolve().parent / "data"
-
-PACKS_CONFIG = [
-    {
-        "id": 1,
-        "name": "Неизменяемые",
-        "description": "Все 3 формы одинаковые (cut-cut-cut)",
-        "card_type": "irregular_verb",
-    },
-    {
-        "id": 2,
-        "name": "T-D",
-        "description": "Прошедшее = основа + t/d (keep-kept-kept)",
-        "card_type": "irregular_verb",
-    },
-    {
-        "id": 3,
-        "name": "Гласные",
-        "description": "Смена корневой гласной (sing-sang-sung)",
-        "card_type": "irregular_verb",
-    },
-    {
-        "id": 4,
-        "name": "Сложные",
-        "description": "Нет логики — нужно запомнить (go-went-gone)",
-        "card_type": "irregular_verb",
-    },
-]
+DATA_FILE = Path("scripts/data/irregular_verbs.json")
 
 
-async def seed_packs():
-    print("Создаю/проверяю паки...")
-    async with db_helper.session_factory() as s:
-        for p in PACKS_CONFIG:
-            exists = await s.execute(select(Pack).where(Pack.id == p["id"]))
-            if not exists.scalar_one_or_none():
-                s.add(Pack(**p))
-        await s.commit()
-    print("✅ Паки готовы")
+async def seed_irregular_verbs() -> None:
+    """Seed irregular verbs from a JSON file, skipping existing entries."""
+    data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
 
+    verbs = [
+        {
+            "infinitive": item["infinitive"]["verb"],
+            "infinitive_example": item["infinitive"]["example"],
+            "infinitive_example_translation": item["infinitive"]["example_translation"],
+            "past_simple": item["past_simple"]["verb"],
+            "past_simple_example": item["past_simple"]["example"],
+            "past_simple_example_translation": item["past_simple"][
+                "example_translation"
+            ],
+            "past_participle": item["past_participle"]["verb"],
+            "past_participle_example": item["past_participle"]["example"],
+            "past_participle_example_translation": item["past_participle"][
+                "example_translation"
+            ],
+            "translation": item["translation"],
+            "group": item["group"],
+        }
+        for item in data
+    ]
 
-async def seed_verbs():
-    json_path = DATA_DIR / "irregular_verbs.json"
-    if not json_path.exists():
-        raise FileNotFoundError(f"❌ Не найден {json_path}")
-
-    with open(json_path, encoding="utf-8") as f:
-        verbs = json.load(f)
-
-    print("Загружаю карточки...")
-    async with db_helper.session_factory() as s:
-        added = 0
-        for v in verbs:
-            exists = await s.execute(
-                select(IrregularVerbCard).where(IrregularVerbCard.v_1 == v["v_1"])
+    async with db_helper.session_factory() as session:
+        stmt = (
+            insert(IrregularVerb)
+            .values(verbs)
+            .on_conflict_do_nothing(
+                index_elements=["infinitive"],
             )
-            if not exists.scalar_one_or_none():
-                s.add(IrregularVerbCard(**v))
-                added += 1
-        await s.commit()
-    print(f"✅ Добавлено {added} глаголов")
+        )
 
+        await session.execute(stmt)
+        await session.commit()
 
-async def seed_all():
-    await seed_packs()
-    await seed_verbs()
+    print(f"Processed {len(verbs)} irregular verbs.")
 
 
 if __name__ == "__main__":
-    cmd = sys.argv[1] if len(sys.argv) > 1 else "all"
-    runners = {"packs": seed_packs, "verbs": seed_verbs, "all": seed_all}
-    if cmd not in runners:
-        print(f"❌ Доступные команды: {', '.join(runners.keys())}")
-        sys.exit(1)
-
-    print(f"🚀 Запуск: {cmd}")
-    asyncio.run(runners[cmd]())
+    asyncio.run(seed_irregular_verbs())

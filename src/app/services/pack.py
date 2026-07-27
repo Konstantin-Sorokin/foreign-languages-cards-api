@@ -1,53 +1,86 @@
-from sqlalchemy import select
-
 from app.models import Pack
+from app.models.pack import PackKind
+from app.schemas.pack import PackListResponse, PackRead
+from app.schemas.translation_card import TranslationCardRead
 from app.services.base import BaseService
-from app.utils.card_types import CardType
 
 
 class PackService(BaseService):
-    """Сервис для работы с паками карточек.
-
-    Предоставляет методы для создания, получения и управления паками.
-    """
-    async def create_pack(
+    async def open_pack(
         self,
-        name: str,
-        description: str,
-        card_type: CardType,
-    ) -> Pack:
-        """Создать новый пак карточек.
+        user_id: int | None = None,
+        pack_id: int | None = None,
+    ) -> PackListResponse:
+        """Navigate the pack hierarchy and return child packs with user's added status."""
+        if pack_id is None:
+            return await self._get_root_packs()
 
-        Args:
-            name: Название пака.
-            description: Описание пака.
-            card_type: Тип карточек в паке (CardType enum).
+        current_pack = await self.uow.packs.get_by_id(pack_id=pack_id)
+        if current_pack is None:
+            return PackListResponse(packs=[])
 
-        Returns:
-            Pack: Созданная упаковка с присвоенным ID.
-        """
-        pack = Pack(name=name, description=description, card_type=card_type)
-        self.session.add(pack)
-        await self.session.commit()
-        return pack
+        child_packs = await self._get_packs(pack_id=current_pack.id)
+        if not child_packs:
+            return PackListResponse(packs=[])
 
-    async def get_pack_by_id(self, pack_id: int) -> Pack | None:
-        """Получить пак по его уникальному идентификатору.
+        if child_packs[0].kind == PackKind.CATEGORY:
+            return PackListResponse(
+                packs=[PackRead.model_validate(pack) for pack in child_packs]
+            )
 
-        Args:
-            pack_id: Уникальный идентификатор пака.
+        added_pack_ids = await self.uow.packs.get_added_pack_ids(user_id=user_id)
 
-        Returns:
-            Pack | None: Объект пака, если найден, иначе None.
-        """
-        stmt = select(Pack).where(Pack.id == pack_id)
-        return await self.session.scalar(stmt)
+        return PackListResponse(
+            packs=[
+                PackRead(
+                    id=pack.id,
+                    name=pack.name,
+                    parent_id=pack.parent_id,
+                    order=pack.order,
+                    content_type=pack.content_type,
+                    year=pack.year,
+                    kind=pack.kind,
+                    added=pack.id in added_pack_ids,
+                )
+                for pack in child_packs
+            ]
+        )
 
-    async def get_all_packs(self) -> list[Pack]:
-        """Получить список всех паков.
+    async def get_all(self) -> PackListResponse:
+        packs = await self.uow.packs.get_all()
+        return PackListResponse(packs=[PackRead.model_validate(pack) for pack in packs])
 
-        Returns:
-            list[Pack]: Список всех паков, существующих в БД.
-        """
-        result = await self.session.execute(select(Pack))
-        return list(result.scalars())
+    async def get_cards_by_pack(self, pack_id: int) -> list[TranslationCardRead]:
+        cards = await self.uow.packs.get_cards(pack_id)
+        return cards
+
+    async def add_pack(
+        self,
+        pack_id: int,
+        user_id: int,
+    ) -> None:
+        """Add a pack to the user's collection and initialize progress for its cards."""
+        async with self.uow:
+            if await self.uow.packs.is_pack_added(user_id, pack_id):
+                return
+
+            card_ids = await self.uow.packs.get_card_ids(pack_id)
+
+            await self.uow.progress.create_for_cards(
+                user_id=user_id,
+                card_ids=card_ids,
+            )
+
+            await self.uow.packs.add_user_pack(
+                user_id=user_id,
+                pack_id=pack_id,
+            )
+
+    async def _get_root_packs(self) -> PackListResponse:
+        root_packs = await self.uow.packs.get_packs(parent_id=None)
+        return PackListResponse(
+            packs=[PackRead.model_validate(pack) for pack in root_packs]
+        )
+
+    async def _get_packs(self, pack_id: int) -> list[Pack]:
+        return await self.uow.packs.get_packs(parent_id=pack_id)
